@@ -3,6 +3,16 @@ from analyze import generate_tickets, summarize
 
 
 class TicketTests(unittest.TestCase):
+    def test_deadline_is_inclusive_for_unanswered_and_answered_tickets(self):
+        unanswered = [(1, '2024-01-01 09:00:00', 'high', 60, None)]
+        _, at_deadline = summarize(unanswered, '2024-01-01 10:00:00')
+        self.assertEqual(at_deadline[0], ('high', 1, 0, 0, 1, None))
+        _, after_deadline = summarize(unanswered, '2024-01-01 10:00:01')
+        self.assertEqual(after_deadline[0], ('high', 1, 0, 1, 0, 0.0))
+        answered = [(1, '2024-01-01 09:00:00', 'high', 60, '2024-01-01 10:00:00')]
+        _, at_deadline_answered = summarize(answered, '2024-01-01 10:00:00')
+        self.assertEqual(at_deadline_answered[0], ('high', 1, 1, 0, 0, 100.0))
+
     def test_boundary_pending_and_response_after_cutoff(self):
         rows = [
             (1, '2024-01-01 09:00:00', 'high', 60, '2024-01-01 10:00:00'),

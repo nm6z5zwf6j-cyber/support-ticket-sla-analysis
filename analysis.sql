@@ -6,7 +6,7 @@ WITH observed AS (
   SELECT *, CASE
     WHEN responded IS NOT NULL AND datetime(responded) <= datetime(:cutoff)
       THEN CASE WHEN datetime(responded) <= deadline THEN 'met' ELSE 'breached' END
-    WHEN deadline <= datetime(:cutoff) THEN 'breached'
+    WHEN deadline < datetime(:cutoff) THEN 'breached'
     ELSE 'pending'
   END AS sla_status
   FROM observed
